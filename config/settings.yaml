@@ -1,0 +1,25 @@
+# LM Studio 설정
+lm_studio:
+  api_url: "http://localhost:1234/v1"
+  chat_endpoint: "/chat/completions"
+  models_endpoint: "/models"
+  default_model: "qwen/qwen3-30b-a3b-2507"
+  timeout: 30
+
+# Flask 앱 설정
+app:
+  debug: true
+  host: "127.0.0.1"
+  port: 5000
+  secret_key: "your-secret-key-here"
+
+# 파일 업로드 설정
+upload:
+  max_file_size: 10485760  # 10MB
+  allowed_extensions: [".md"]
+  upload_folder: "data/markdown_files"
+
+# 데이터 저장 설정
+data:
+  settings_file: "data/settings.json"
+  markdown_folder: "data/markdown_files"
