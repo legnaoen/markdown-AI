@@ -542,3 +542,55 @@ body {
     }
 }
 
+/* 프로파일 편집 모달 스타일 */
+#profile-editor-modal .modal-dialog {
+    max-width: 600px;
+}
+
+#profile-editor-modal .form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+#profile-editor-modal .form-control {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+#profile-editor-modal .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+#profile-editor-modal textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+#profile-editor-modal .btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+#profile-editor-modal .btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+#profile-editor-modal .btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+}
+
+#profile-editor-modal .btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+#profile-editor-modal .btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+}
+

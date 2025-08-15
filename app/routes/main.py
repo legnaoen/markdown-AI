@@ -512,28 +512,22 @@ def create_profile():
     """새 프로파일 생성"""
     try:
         data = request.get_json()
-        name = data.get('name')
-        description = data.get('description', '')
-        system_prompt = data.get('system_prompt')
+        name = data.get('name', '').strip()
+        system_prompt = data.get('system_prompt', '').strip()
         
         if not name or not system_prompt:
             return jsonify({
                 'success': False,
-                'error': '이름과 시스템 프롬프트가 필요합니다.'
+                'error': '프로파일 이름과 시스템 프롬프트가 필요합니다.'
             }), 400
         
-        profile = profile_manager.create_profile(name, description, system_prompt)
-        if profile:
-            return jsonify({
-                'success': True,
-                'profile': profile,
-                'message': '프로파일이 생성되었습니다.'
-            })
-        else:
-            return jsonify({
-                'success': False,
-                'error': '프로파일 생성에 실패했습니다.'
-            }), 500
+        profile_id = profile_manager.create_profile(name, system_prompt)
+        
+        return jsonify({
+            'success': True,
+            'profile_id': profile_id
+        })
+        
     except Exception as e:
         return jsonify({
             'success': False,
@@ -545,18 +539,18 @@ def update_profile(profile_id):
     """프로파일 업데이트"""
     try:
         data = request.get_json()
-        name = data.get('name')
-        description = data.get('description')
-        system_prompt = data.get('system_prompt')
+        name = data.get('name', '').strip()
+        system_prompt = data.get('system_prompt', '').strip()
         
-        success = profile_manager.update_profile(profile_id, name, description, system_prompt)
-        if success:
-            profile = profile_manager.get_profile(profile_id)
+        if not name or not system_prompt:
             return jsonify({
-                'success': True,
-                'profile': profile,
-                'message': '프로파일이 업데이트되었습니다.'
-            })
+                'success': False,
+                'error': '프로파일 이름과 시스템 프롬프트가 필요합니다.'
+            }), 400
+        
+        success = profile_manager.update_profile(profile_id, name, system_prompt)
+        if success:
+            return jsonify({'success': True})
         else:
             return jsonify({
                 'success': False,

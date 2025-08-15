@@ -77,10 +77,20 @@ class MarkdownAIChatbot {
             this.changeProfile(e.target.value);
         });
         
-        // 프로파일 편집 버튼
-        document.getElementById('profile-edit-btn').addEventListener('click', () => {
-            this.showProfileEditor();
-        });
+                        // 프로파일 편집 버튼
+                document.getElementById('profile-edit-btn').addEventListener('click', () => {
+                    this.showProfileEditor();
+                });
+
+                // 프로파일 저장 버튼
+                document.getElementById('save-profile-btn').addEventListener('click', () => {
+                    this.saveProfile();
+                });
+
+                // 프로파일 삭제 버튼
+                document.getElementById('delete-profile-btn').addEventListener('click', () => {
+                    this.deleteProfile();
+                });
     }
     
     // 연결 상태 확인
@@ -779,10 +789,132 @@ class MarkdownAIChatbot {
     }
     
     showProfileEditor() {
-        // 간단한 프로파일 정보 표시 (향후 모달로 확장 가능)
-        this.loadProfiles().then(() => {
-            this.showSuccess('프로파일 편집 기능은 향후 업데이트 예정입니다.');
+        // 프로파일 목록 로드
+        this.loadProfilesForEditor();
+        
+        // 모달 표시
+        const modal = new bootstrap.Modal(document.getElementById('profile-editor-modal'));
+        modal.show();
+    }
+
+    // 프로파일 편집을 위한 목록 로드
+    async loadProfilesForEditor() {
+        try {
+            const response = await fetch('/api/profiles');
+            const data = await response.json();
+            
+            if (data.success) {
+                this.displayProfileSelector(data.profiles);
+            }
+        } catch (error) {
+            this.showError('프로파일 목록을 불러오는데 실패했습니다.');
+        }
+    }
+
+    // 프로파일 선택기 표시
+    displayProfileSelector(profiles) {
+        const selector = document.getElementById('profile-selector');
+        selector.innerHTML = '<option value="">새 프로파일 만들기</option>';
+        
+        profiles.forEach(profile => {
+            const option = document.createElement('option');
+            option.value = profile.id;
+            option.textContent = profile.name;
+            selector.appendChild(option);
         });
+        
+        // 프로파일 선택 이벤트
+        selector.addEventListener('change', (e) => {
+            this.loadProfileForEditing(e.target.value);
+        });
+    }
+
+    // 프로파일 편집 폼에 로드
+    async loadProfileForEditing(profileId) {
+        if (!profileId) {
+            // 새 프로파일 모드
+            document.getElementById('profile-name').value = '';
+            document.getElementById('profile-prompt').value = '';
+            document.getElementById('delete-profile-btn').style.display = 'none';
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/profiles/${profileId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const profile = data.profile;
+                document.getElementById('profile-name').value = profile.name;
+                document.getElementById('profile-prompt').value = profile.system_prompt;
+                document.getElementById('delete-profile-btn').style.display = 'inline-block';
+                document.getElementById('delete-profile-btn').dataset.profileId = profileId;
+            }
+        } catch (error) {
+            this.showError('프로파일을 불러오는데 실패했습니다.');
+        }
+    }
+
+    // 프로파일 저장
+    async saveProfile() {
+        const name = document.getElementById('profile-name').value.trim();
+        const prompt = document.getElementById('profile-prompt').value.trim();
+        const profileId = document.getElementById('delete-profile-btn').dataset.profileId;
+        
+        if (!name || !prompt) {
+            this.showError('프로파일 이름과 시스템 프롬프트를 모두 입력해주세요.');
+            return;
+        }
+        
+        try {
+            const url = profileId ? `/api/profiles/${profileId}` : '/api/profiles';
+            const method = profileId ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, system_prompt: prompt })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('프로파일이 저장되었습니다.');
+                bootstrap.Modal.getInstance(document.getElementById('profile-editor-modal')).hide();
+                this.loadProfiles(); // 기존 프로파일 목록 새로고침
+            } else {
+                this.showError('프로파일 저장에 실패했습니다: ' + data.error);
+            }
+        } catch (error) {
+            this.showError('프로파일 저장에 실패했습니다: ' + error.message);
+        }
+    }
+
+    // 프로파일 삭제
+    async deleteProfile() {
+        const profileId = document.getElementById('delete-profile-btn').dataset.profileId;
+        
+        if (!profileId) return;
+        
+        if (!confirm('이 프로파일을 삭제하시겠습니까?')) return;
+        
+        try {
+            const response = await fetch(`/api/profiles/${profileId}`, {
+                method: 'DELETE'
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showSuccess('프로파일이 삭제되었습니다.');
+                this.loadProfileForEditing(''); // 새 프로파일 모드로 전환
+                this.loadProfiles(); // 기존 프로파일 목록 새로고침
+            } else {
+                this.showError('프로파일 삭제에 실패했습니다: ' + data.error);
+            }
+        } catch (error) {
+            this.showError('프로파일 삭제에 실패했습니다: ' + error.message);
+        }
     }
 }
 

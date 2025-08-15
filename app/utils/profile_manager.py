@@ -160,7 +160,7 @@ class AIProfileManager:
         
         return False
     
-    def create_profile(self, name: str, description: str, system_prompt: str) -> Optional[Dict]:
+    def create_profile(self, name: str, system_prompt: str) -> str:
         """새 프로파일 생성"""
         import uuid
         
@@ -172,11 +172,41 @@ class AIProfileManager:
         
         profiles_data["profiles"][profile_id] = {
             "name": name,
-            "description": description,
             "system_prompt": system_prompt,
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat()
         }
+        
+        self._save_profiles(profiles_data)
+        return profile_id
+    
+    def update_profile(self, profile_id: str, name: str, system_prompt: str) -> bool:
+        """프로파일 수정"""
+        profiles_data = self._load_profiles()
+        
+        if profile_id in profiles_data.get("profiles", {}):
+            profiles_data["profiles"][profile_id]["name"] = name
+            profiles_data["profiles"][profile_id]["system_prompt"] = system_prompt
+            profiles_data["profiles"][profile_id]["updated_at"] = datetime.now().isoformat()
+            self._save_profiles(profiles_data)
+            return True
+        return False
+    
+    def delete_profile(self, profile_id: str) -> bool:
+        """프로파일 삭제"""
+        profiles_data = self._load_profiles()
+        
+        if profile_id in profiles_data.get("profiles", {}):
+            profile = profiles_data["profiles"][profile_id]
+            
+            # 기본 프로파일은 삭제 불가
+            if profile_id == profiles_data.get("current_profile", "default"):
+                return False
+            
+            del profiles_data["profiles"][profile_id]
+            self._save_profiles(profiles_data)
+            return True
+        return False
         
         self._save_profiles(profiles_data)
         
